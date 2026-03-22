@@ -46,8 +46,6 @@ class PairResult:
 
 class FaceComparator:
 
-    # ── Public API ────────────────────────────────────────────────────────────
-
     def compare_pair(
         self,
         img1_path: str,
