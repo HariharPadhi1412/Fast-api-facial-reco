@@ -7,14 +7,12 @@ Pydantic models for request validation and API response serialisation.
 from pydantic import BaseModel, Field
 from typing import Optional
 
-
 class ModelVerificationDetail(BaseModel):
     model: str
     distance: float
     threshold: float
     verified: bool
     error: Optional[str] = None
-
 
 class PairVerificationResult(BaseModel):
     label: str
@@ -23,7 +21,6 @@ class PairVerificationResult(BaseModel):
     agreement: str
     used_fallback: bool
     models: list[ModelVerificationDetail]
-
 
 class VerificationResponse(BaseModel):
     request_id: str
@@ -34,7 +31,6 @@ class VerificationResponse(BaseModel):
     pairs: list[PairVerificationResult] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: Optional[str] = None
-
 
 class HealthResponse(BaseModel):
     status: str

@@ -17,7 +17,6 @@ import uuid
 import cv2
 import numpy as np
 from pathlib import Path
-
 from setting import get_settings
 from logger import get_logger
 from exception import ImageValidationError
@@ -25,15 +24,12 @@ from exception import ImageValidationError
 settings = get_settings()
 logger = get_logger(__name__)
 
-
 class ImagePreprocessor:
     """Stateless image preprocessing — every method returns a file path."""
 
     def __init__(self, temp_dir: str | None = None):
         self.temp_dir = Path(temp_dir or settings.temp_dir)
         self.temp_dir.mkdir(parents=True, exist_ok=True)
-
-    # ── Public API ────────────────────────────────────────────────────────────
 
     def preprocess_id_photo(self, image_path: str) -> str:
         """Full preprocessing pipeline for Aadhaar / PAN card photos."""
@@ -85,8 +81,6 @@ class ImagePreprocessor:
                     os.remove(path)
             except OSError as e:
                 logger.warning("cleanup_failed", path=path, error=str(e))
-
-    # ── Private helpers ───────────────────────────────────────────────────────
 
     def _load(self, path: str) -> np.ndarray:
         img = cv2.imread(path)

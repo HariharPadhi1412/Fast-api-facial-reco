@@ -7,7 +7,6 @@ and (for selfies) passes the anti-spoofing check.
 
 from deepface import DeepFace
 from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
-
 from setting import get_settings
 from logger import get_logger
 from exception import (

@@ -16,7 +16,6 @@ import time
 import uuid
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-
 from setting import get_settings
 from preprocessor import ImagePreprocessor
 from face_validator import FaceValidator
@@ -30,7 +29,6 @@ from exception import (
 
 settings = get_settings()
 logger = get_logger(__name__)
-
 
 @dataclass
 class VerificationReport:
@@ -46,15 +44,12 @@ class VerificationReport:
     def to_dict(self) -> dict:
         return asdict(self)
 
-
 class KYCVerifier:
 
     def __init__(self):
         self.preprocessor = ImagePreprocessor()
         self.validator = FaceValidator()
         self.comparator = FaceComparator()
-
-    # ── Public API ────────────────────────────────────────────────────────────
 
     def verify(
         self,
@@ -89,7 +84,6 @@ class KYCVerifier:
         )
 
         try:
-            # ── Step 1: File validation ──────────────────────────────────────
             for path, label in [
                 (aadhaar_path, "aadhaar"),
                 (pan_path, "pan"),
@@ -97,26 +91,20 @@ class KYCVerifier:
             ]:
                 self._validate_file(path, label)
 
-            # ── Step 2: Preprocessing ────────────────────────────────────────
             proc_aadhaar = self.preprocessor.preprocess_id_photo(aadhaar_path)
             proc_pan     = self.preprocessor.preprocess_id_photo(pan_path)
             proc_selfie  = self.preprocessor.preprocess_selfie(selfie_path)
             temp_files.extend([proc_aadhaar, proc_pan, proc_selfie])
 
-            # ── Step 3: Face validation ──────────────────────────────────────
             self.validator.validate_id_photo(proc_aadhaar, label="Aadhaar")
             self.validator.validate_id_photo(proc_pan,     label="PAN")
             self.validator.validate_selfie(proc_selfie)
-
-            # ── Step 4: 3-way comparison ─────────────────────────────────────
             pair_results: list[PairResult] = self.comparator.compare_three_way(
                 aadhaar_path=proc_aadhaar,
                 pan_path=proc_pan,
                 selfie_path=proc_selfie,
                 relaxed=relaxed_mode,
             )
-
-            # ── Step 5: Determine verdict ────────────────────────────────────
             all_verified = all(p.verified for p in pair_results)
             failed_pairs = [p.label for p in pair_results if not p.verified]
             fallback_used = any(p.used_fallback for p in pair_results)
@@ -190,8 +178,6 @@ class KYCVerifier:
 
         finally:
             self.preprocessor.cleanup(*temp_files)
-
-    # ── Private helpers ───────────────────────────────────────────────────────
 
     def _validate_file(self, path: str, label: str) -> None:
         if not os.path.exists(path):

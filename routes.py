@@ -14,10 +14,8 @@ import uuid
 import shutil
 import tempfile
 from pathlib import Path
-
 from fastapi import APIRouter, File, UploadFile, HTTPException, Query, Depends
 from fastapi.responses import JSONResponse
-
 from schema import VerificationResponse, HealthResponse
 from verifier import KYCVerifier
 from setting import get_settings
@@ -27,8 +25,6 @@ from exception import KYCBaseException
 settings = get_settings()
 logger   = get_logger(__name__)
 router   = APIRouter()
-
-# Singleton verifier (model weights loaded once at startup)
 _verifier: KYCVerifier | None = None
 
 
@@ -38,9 +34,6 @@ def get_verifier() -> KYCVerifier:
         _verifier = KYCVerifier()
     return _verifier
 
-
-# ── Helpers ───────────────────────────────────────────────────────────────────
-
 def _save_upload(upload: UploadFile, dest_dir: str) -> str:
     """Persist an UploadFile to disk, returning its path."""
     ext  = Path(upload.filename or "file.jpg").suffix.lower() or ".jpg"
@@ -49,7 +42,6 @@ def _save_upload(upload: UploadFile, dest_dir: str) -> str:
     with open(path, "wb") as f:
         shutil.copyfileobj(upload.file, f)
     return path
-
 
 def _validate_content_type(upload: UploadFile, label: str) -> None:
     allowed_mime = {
@@ -61,9 +53,6 @@ def _validate_content_type(upload: UploadFile, label: str) -> None:
             status_code=415,
             detail=f"{label}: unsupported content type '{upload.content_type}'.",
         )
-
-
-# ── Routes ────────────────────────────────────────────────────────────────────
 
 @router.get("/health", response_model=HealthResponse, tags=["system"])
 async def health_check():
@@ -92,11 +81,9 @@ async def verify_identity(
     request_id: str     = Query(default_factory=lambda: uuid.uuid4().hex),
     verifier: KYCVerifier = Depends(get_verifier),
 ):
-    # Validate MIME types
     for upload, label in [(aadhaar, "aadhaar"), (pan, "pan"), (selfie, "selfie")]:
         _validate_content_type(upload, label)
 
-    # Save uploads to a temporary directory
     tmp_dir = tempfile.mkdtemp(prefix="kyc_upload_")
     try:
         aadhaar_path = _save_upload(aadhaar, tmp_dir)

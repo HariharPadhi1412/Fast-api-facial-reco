@@ -9,7 +9,6 @@ from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 
-
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -70,7 +69,6 @@ class Settings(BaseSettings):
             {"name": "Facenet512", "threshold": self.facenet512_threshold},
             {"name": "SFace",      "threshold": self.sface_threshold},
         ]
-
 
 @lru_cache
 def get_settings() -> Settings:

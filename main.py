@@ -27,9 +27,6 @@ settings = get_settings()
 setup_logging()
 logger = get_logger(__name__)
 
-
-# ── Lifespan ─────────────────────────────────────────────────────────────────
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Warm up heavy models at startup so first request isn't slow."""
@@ -41,9 +38,6 @@ async def lifespan(app: FastAPI):
         logger.error("startup_failed", error=str(exc))
     yield
     logger.info("shutdown")
-
-
-# ── App factory ───────────────────────────────────────────────────────────────
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -59,7 +53,6 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
     )
 
-    # ── CORS ─────────────────────────────────────────────────────────────────
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],   # Tighten in production
@@ -67,7 +60,6 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # ── Global exception handlers ─────────────────────────────────────────────
     @app.exception_handler(KYCBaseException)
     async def kyc_exception_handler(request: Request, exc: KYCBaseException):
         return JSONResponse(
@@ -87,7 +79,6 @@ def create_app() -> FastAPI:
             content={"error_code": "INTERNAL_ERROR", "message": "Internal server error."},
         )
 
-    # ── Router ────────────────────────────────────────────────────────────────
     app.include_router(router, prefix="/api/v1")
 
     return app
