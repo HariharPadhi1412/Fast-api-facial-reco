@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     app_env: str = Field(default="development")
     app_host: str = Field(default="0.0.0.0")
     app_port: int = Field(default=8000)
-    app_workers: int = Field(default=2)
+    app_workers: int = Field(default=1)
 
     # ── Model thresholds ──────────────────────────────
     arcface_threshold: float = Field(default=0.52)

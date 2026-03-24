@@ -87,14 +87,12 @@ def create_app() -> FastAPI:
 app = create_app()
 
 if __name__ == "__main__":
-    import multiprocessing
-    multiprocessing.freeze_support()   # Required on Windows
 
     import uvicorn
     uvicorn.run(
         "main:app",
         host=settings.app_host,
         port=settings.app_port,
-        workers=settings.app_workers,
+        workers=1 if settings.app_env == "development" else settings.app_workers,
         reload=(settings.app_env == "development"),
     )
